@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>SubtitleMatcher</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0f1115;
+    --surface: #171a21;
+    --surface-2: #1f232c;
+    --border: #2a2f3a;
+    --text: #e6e8ee;
+    --muted: #8b93a7;
+    --accent: #4f8cff;
+    --accent-hover: #3f7bf0;
+    --success: #3ecf8e;
+    --warning: #f0b429;
+    --danger: #e5484d;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.5;
+    min-height: 100vh;
+  }
+  .app {
+    max-width: 900px; margin: 0 auto;
+    padding: 20px 16px 80px;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  header h1 {
+    font-size: 22px; font-weight: 700; margin: 0;
+    background: linear-gradient(90deg, #4f8cff, #a78bfa);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header .badge {
+    font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    background: var(--surface-2); color: var(--muted);
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+  }
+  .card h2 {
+    font-size: 14px; font-weight: 600; margin: 0 0 12px;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block; font-size: 12px; color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field select {
+    width: 100%; padding: 10px 12px;
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 14px; font-family: inherit;
+  }
+  .field input:focus, .field select:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 10px 16px; border-radius: 8px; border: none;
+    background: var(--accent); color: white; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: background 0.15s;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-danger { background: var(--danger); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .list { list-style: none; padding: 0; margin: 0; }
+  .list li {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px; border-radius: 8px;
+    background: var(--surface-2); margin-bottom: 6px;
+  }
+  .list li .name { flex: 1; font-size: 13px; word-break: break-all; }
+  .list li .meta { font-size: 11px; color: var(--muted); }
+  .pill {
+    display: inline-block; padding: 2px 6px; border-radius: 4px;
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+  }
+  .pill-local { background: #1e3a2b; color: var(--success); }
+  .pill-recommended { background: #3a2e1e; color: var(--warning); }
+  .pill-option { background: var(--border); color: var(--muted); }
+  .dialog-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; padding: 16px;
+  }
+  .dialog {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); max-width: 600px; width: 100%;
+    max-height: 80vh; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .dialog-header {
+    padding: 16px; border-bottom: 1px solid var(--border);
+    font-weight: 600; font-size: 15px;
+  }
+  .dialog-body {
+    padding: 16px; overflow-y: auto; flex: 1;
+  }
+  .dialog-footer {
+    padding: 16px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .log {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px; font-family: ui-monospace, monospace;
+    font-size: 12px; color: var(--muted); max-height: 200px;
+    overflow-y: auto; white-space: pre-wrap;
+  }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 10px 16px; border-radius: 8px; font-size: 13px;
+    z-index: 2000; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .muted { color: var(--muted); font-size: 13px; }
+  @media (max-width: 600px) {
+    .row { flex-direction: column; }
+    header h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>SubtitleMatcher</h1>
+    <span class="badge" id="statusBadge">Ready</span>
+  </header>
+
+  <!-- Settings -->
+  <div class="card">
+    <h2>Settings</h2>
+    <div class="field">
+      <label for="subdlKey">SubDL API Key</label>
+      <input type="password" id="subdlKey" placeholder="subdl_..." autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="tmdbKey">TMDB API Key</label>
+      <input type="password" id="tmdbKey" placeholder="..." autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="lang">Language</label>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="fi">Finnish</option>
+        <option value="sv">Swedish</option>
+        <option value="no">Norwegian</option>
+        <option value="da">Danish</option>
+        <option value="et">Estonian</option>
+        <option value="lv">Latvian</option>
+        <option value="lt">Lithuanian</option>
+        <option value="de">German</option>
+        <option value="fr">French</option>
+        <option value="es">Spanish</option>
+        <option value="it">Italian</option>
+        <option value="pl">Polish</option>
+        <option value="cs">Czech</option>
+        <option value="nl">Dutch</option>
+        <option value="pt">Portuguese</option>
+        <option value="ru">Russian</option>
+      </select>
+    </div>
+    <button class="btn" id="saveSettings">Save Settings</button>
+  </div>
+
+  <!-- File selection -->
+  <div class="card">
+    <h2>Select Files</h2>
+    <p class="muted" style="margin-top:0">
+      Select video files (or a folder). Subtitle files can be matched and downloaded.
+    </p>
+    <div class="row">
+      <button class="btn btn-secondary" id="pickVideos">Pick Videos</button>
+      <button class="btn btn-secondary" id="pickFolder">Pick Folder</button>
+    </div>
+    <div id="fileList" class="list" style="margin-top:12px"></div>
+  </div>
+
+  <!-- Actions -->
+  <div class="card">
+    <h2>Actions</h2>
+    <div class="row">
+      <button class="btn" id="findSubtitles" disabled>Find Subtitles</button>
+      <button class="btn btn-secondary" id="clearAll">Clear</button>
+    </div>
+    <div id="log" class="log" style="margin-top:12px">Ready.</div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// ============ STATE ============
+const state = {
+  subdlKey: '',
+  tmdbKey: '',
+  lang: 'en',
+  files: [], // {file, name, type}
+  videos: [],
+  subtitles: [],
+};
+
+// ============ SETTINGS ============
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem('sm_settings') || '{}');
+    state.subdlKey = s.subdlKey || '';
+    state.tmdbKey = s.tmdbKey || '';
+    state.lang = s.lang || 'en';
+    document.getElementById('subdlKey').value = state.subdlKey;
+    document.getElementById('tmdbKey').value = state.tmdbKey;
+    document.getElementById('lang').value = state.lang;
+  } catch (e) {}
+}
+function saveSettings() {
+  state.subdlKey = document.getElementById('subdlKey').value.trim();
+  state.tmdbKey = document.getElementById('tmdbKey').value.trim();
+  state.lang = document.getElementById('lang').value;
+  localStorage.setItem('sm_settings', JSON.stringify({
+    subdlKey: state.subdlKey, tmdbKey: state.tmdbKey, lang: state.lang
+  }));
+  toast('Settings saved');
+  log('Settings saved');
+}
+
+// ============ UTILS ============
+function log(msg) {
+  const el = document.getElementById('log');
+  el.textContent += '\n' + msg;
+  el.scrollTop = el.scrollHeight;
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 2500);
+}
+function setStatus(s) { document.getElementById('statusBadge').textContent = s; }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+// ============ FILE PICKING ============
+document.getElementById('pickVideos').addEventListener('click', () => {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'video/*';
+  input.multiple = true;
+  input.onchange = (e) => addFiles(Array.from(e.target.files));
+  input.click();
+});
+document.getElementById('pickFolder').addEventListener('click', () => {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.webkitdirectory = true;
+  input.onchange = (e) => addFiles(Array.from(e.target.files));
+  input.click();
+});
+
+function addFiles(files) {
+  const videoExts = ['.mp4','.mkv','.avi','.mov','.wmv','.flv','.webm','.m4v','.mpg','.mpeg','.ts','.m2ts'];
+  const subExts = ['.srt','.ass','.ssa','.vtt','.sub'];
+  files.forEach(f => {
+    const ext = '.' + f.name.split('.').pop().toLowerCase();
+    if (videoExts.includes(ext)) state.videos.push(f);
+    else if (subExts.includes(ext)) state.subtitles.push(f);
+  });
+  renderFileList();
+  updateFindButton();
+}
+
+function renderFileList() {
+  const el = document.getElementById('fileList');
+  const items = [];
+  state.videos.forEach(v => {
+    items.push(`<li><span class="name">🎬 ${escapeHtml(v.name)}</span><span class="meta">${fmtSize(v.size)}</span></li>`);
+  });
+  state.subtitles.forEach(s => {
+    items.push(`<li><span class="name">📁 ${escapeHtml(s.name)}</span><span class="meta">${fmtSize(s.size)}</span></li>`);
+  });
+  el.innerHTML = items.length ? items.join('') : '<div class="muted center" style="padding:12px">No files selected</div>';
+}
+function fmtSize(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+function updateFindButton() {
+  document.getElementById('findSubtitles').disabled =
+    !(state.videos.length && state.subdlKey && state.tmdbKey);
+}
+
+// ============ PARSING ============
+function parseMovieName(name) {
+  const stem = name.replace(/\.[^.]+$/, '');
+  // Normalize colons
+  let s = stem.replace(/[꞉∶：]/g, ':');
+  // Remove [group] and {tags}
+  s = s.replace(/\[[^\]]*\]/g, ' ').replace(/\{[^}]*\}/g, ' ');
+  // Try to find year
+  let year = null;
+  const m = s.match(/\((\d{4})\)/) || s.match(/[\s._-](\d{4})(?:[\s._-]|$)/);
+  if (m) year = parseInt(m[1], 10);
+  // Remove everything from year onwards
+  if (year) {
+    const idx = s.indexOf(String(year));
+    s = s.substring(0, idx);
+  }
+  // Remove quality tokens
+  const tokens = [
+    /(480p|720p|1080p|2160p|4K|UHD)/gi,
+    /(WEBRip|WEB-DL|BluRay|HDRip|BRRip|BDRip|DVDRip)/gi,
+    /(REPACK|PROPER|REMUX|COMPLETE)/gi,
+    /(x264|x265|HEVC|H\.?264|H\.?265|AVC)/gi,
+    /(AAC\d*|AC3|EAC3|DTS|DDP\d*|DD\d*|ATMOS)\s*\d*\.?\d*/gi,
+    /(YIFY|YTS|RARBG|EZTV|TBS|XVID|DIVX|GAZ|GalaxyRG|TGx|NTb|FUM|EVO|KILLERS|DIMENSION|mSD|BATV|SYS|iT|AMZN|NF|HMAX|DSNP|ATVP|HULU|PCOK)/gi,
+    /(HC|HDTV|TV|Season|Sub|Fix|DVD)/gi,
+    /(MA|SDR|HDR|10bit|8bit)/gi,
+    /\d+\s*(MB|GB|KB)/gi,
+    /\d+\.\d+/g,
+  ];
+  tokens.forEach(t => s = s.replace(t, ' '));
+  s = s.replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s) return null;
+  // Title case
+  const small = new Set(['the','and','of','for','with','on','at','by','in','a','an','to','from','up','down','off','over','under','after','before','between','through','during','without','against','among','upon','toward']);
+  s = s.split(' ').map((w, i) => {
+    if (i === 0 || !small.has(w.toLowerCase())) return w.charAt(0).toUpperCase() + w.slice(1);
+    return w.toLowerCase();
+  }).join(' ');
+  return { title: s, year };
+}
+
+// ============ TMDB ============
+async function tmdbSearchMovie(title, year) {
+  const params = new URLSearchParams({
+    api_key: state.tmdbKey,
+    query: title,
+    language: 'en-US',
+    include_adult: 'false',
+  });
+  if (year) params.set('year', year);
+  const r = await fetch('https://api.themoviedb.org/3/search/movie?' + params);
+  if (!r.ok) throw new Error('TMDB HTTP ' + r.status);
+  const data = await r.json();
+  return data.results || [];
+}
+
+function pickBestMovie(results, title, year) {
+  if (!results.length) return null;
+  let best = null, bestScore = -1;
+  for (const r of results) {
+    const sim = similarity(title, r.title || r.original_title || '');
+    let score = sim;
+    if (year && r.release_date) {
+      const ry = parseInt(r.release_date.slice(0,4), 10);
+      const diff = Math.abs(year - ry);
+      if (diff === 0) score += 0.5;
+      else if (diff === 1) score += 0.2;
+      else score -= 0.3;
+    }
+    if (score > bestScore) { bestScore = score; best = r; }
+  }
+  if (best && year && best.release_date) {
+    const ry = parseInt(best.release_date.slice(0,4), 10);
+    if (Math.abs(year - ry) > 1) return null;
+  }
+  return best;
+}
+function similarity(a, b) {
+  a = a.toLowerCase(); b = b.toLowerCase();
+  if (a === b) return 1;
+  const words = a.split(/\s+/), bw = b.split(/\s+/);
+  const common = words.filter(w => bw.includes(w)).length;
+  return common / Math.max(words.length, 1);
+}
+
+async function tmdbGetImdbId(tmdbId, isTv = false) {
+  const type = isTv ? 'tv' : 'movie';
+  const r = await fetch(`https://api.themoviedb.org/3/${type}/${tmdbId}/external_ids?api_key=${state.tmdbKey}`);
+  if (!r.ok) return null;
+  const data = await r.json();
+  return data.imdb_id || null;
+}
+
+// ============ SUBDL ============
+async function subdlSearchByImdb(imdbId, lang) {
+  const params = new URLSearchParams({
+    api_key: state.subdlKey,
+    imdb_id: imdbId,
+    languages: lang.toUpperCase(),
+    unpack: '1',
+  });
+  const r = await fetch('https://api.subdl.com/api/v1/subtitles?' + params);
+  if (!r.ok) throw new Error('SubDL HTTP ' + r.status);
+  const data = await r.json();
+  if (data.status === false) throw new Error(data.error || 'SubDL error');
+  return data.subtitles || [];
+}
+async function subdlSearchByTitle(title, year, lang) {
+  const params = new URLSearchParams({
+    api_key: state.subdlKey,
+    query: title,
+    languages: lang.toUpperCase(),
+    unpack: '1',
+  });
+  if (year) params.set('year', year);
+  const r = await fetch('https://api.subdl.com/api/v1/subtitles?' + params);
+  if (!r.ok) throw new Error('SubDL HTTP ' + r.status);
+  const data = await r.json();
+  if (data.status === false) throw new Error(data.error || 'SubDL error');
+  return data.subtitles || [];
+}
+function subdlGetDownloadUrl(sub) {
+  if (sub.unpack_files && sub.unpack_files.length) {
+    const u = sub.unpack_files[0].url || '';
+    return u.startsWith('/') ? 'https://dl.subdl.com' + u : 'https://dl.subdl.com/' + u;
+  }
+  if (sub.url) {
+    return sub.url.startsWith('/') ? 'https://dl.subdl.com' + sub.url : 'https://dl.subdl.com/' + sub.url;
+  }
+  return null;
+}
+
+// ============ SCORING ============
+const NON_GROUP = new Set(['X264','X265','HEVC','AAC','AC3','DTS','WEB','WEBRIP','WEBDL','BLURAY','HDTV','1080P','720P','2160P','4K','UHD','PROPER','REPACK','REMUX','COMPLETE','YIFY','YTS','RARBG','EZTV','SDR','HDR']);
+function extractGroup(name) {
+  if (!name) return null;
+  const stem = name.replace(/\.[^.]+$/, '');
+  let m = stem.match(/[-.]([A-Za-z][A-Za-z0-9]{1,14})$/);
+  if (m && !NON_GROUP.has(m[1].toUpperCase())) return m[1];
+  m = stem.match(/[\[\(]([A-Za-z][A-Za-z0-9]{1,14})[\]\)]\s*$/);
+  if (m && !NON_GROUP.has(m[1].toUpperCase())) return m[1];
+  return null;
+}
+function scoreSubtitle(sub, videoName, lang) {
+  let score = 0;
+  const name = sub.name || sub.release_name || sub.filename || '';
+  const lower = name.toLowerCase();
+  if (videoName) {
+    const vg = extractGroup(videoName);
+    const sg = extractGroup(name);
+    if (vg && sg && vg.toLowerCase() === sg.toLowerCase()) score += 15;
+    else if (sg) score += 1;
+  }
+  if (sub.hearing_impaired) score -= 0.5;
+  if (lower.includes('forced') || lower.includes('foreign')) score -= 20;
+  const dl = sub.download_count || sub.downloads || 0;
+  score += Math.min(dl / 5000, 3);
+  if (sub.url || sub.unpack_files) score += 1;
+  if (lang && (sub.language || '').toLowerCase().startsWith(lang.toLowerCase())) score += 5;
+  return score;
+}
+
+// ============ MAIN FLOW ============
+document.getElementById('findSubtitles').addEventListener('click', async () => {
+  if (!state.videos.length) return toast('No videos');
+  if (!state.subdlKey || !state.tmdbKey) return toast('Set API keys first');
+
+  const btn = document.getElementById('findSubtitles');
+  btn.disabled = true;
+  setStatus('Working...');
+  log('--- Starting ---');
+
+  for (const video of state.videos) {
+    try {
+      const parsed = parseMovieName(video.name);
+      if (!parsed) { log(`⚠️ Could not parse: ${video.name}`); continue; }
+      log(`🎬 ${parsed.title}${parsed.year ? ' (' + parsed.year + ')' : ''}`);
+
+      let tmdbResults = await tmdbSearchMovie(parsed.title, parsed.year);
+      let best = pickBestMovie(tmdbResults, parsed.title, parsed.year);
+      if (!best) {
+        log(`  ↻ Retry without year...`);
+        tmdbResults = await tmdbSearchMovie(parsed.title, null);
+        best = pickBestMovie(tmdbResults, parsed.title, null);
+      }
+      if (!best) { log(`  ✗ Not found on TMDB`); continue; }
+      log(`  ✓ TMDB: ${best.title} (${(best.release_date || '').slice(0,4)})`);
+
+      const imdbId = await tmdbGetImdbId(best.id, false);
+      log(`  IMDb: ${imdbId || 'none'}`);
+
+      let subs = null;
+      if (imdbId) {
+        try { subs = await subdlSearchByImdb(imdbId, state.lang); } catch (e) { log(`  ⚠️ ${e.message}`); }
+      }
+      if (!subs || !subs.length) {
+        log(`  ↻ Fallback to title search...`);
+        try { subs = await subdlSearchByTitle(best.title, parsed.year, state.lang); } catch (e) { log(`  ⚠️ ${e.message}`); }
+      }
+      if (!subs || !subs.length) { log(`  ✗ No subtitles found`); continue; }
+
+      const ranked = subs.map(s => ({ s, score: scoreSubtitle(s, video.name, state.lang) }))
+                         .sort((a, b) => b.score - a.score);
+      const chosen = await showSubtitleDialog(video, ranked);
+      if (!chosen) { log(`  ⏭️ Skipped`); continue; }
+
+      // Download
+      const url = subdlGetDownloadUrl(chosen.s);
+      if (!url) { log(`  ✗ No download URL`); continue; }
+      log(`  ⬇️ Downloading...`);
+      const dlRes = await fetch(url + (url.includes('?') ? '&' : '?') + 'api_key=' + encodeURIComponent(state.subdlKey));
+      if (!dlRes.ok) { log(`  ✗ Download HTTP ${dlRes.status}`); continue; }
+      let content = await dlRes.arrayBuffer();
+      // Check ZIP
+      if (new Uint8Array(content)[0] === 0x50 && new Uint8Array(content)[1] === 0x4B) {
+        const { default: JSZip } = await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm');
+        const zip = await JSZip.loadAsync(content);
+        const srt = Object.keys(zip.files).find(n => /\.srt$/i.test(n));
+        const ass = Object.keys(zip.files).find(n => /\.ass$/i.test(n));
+        const pick = srt || ass;
+        if (pick) content = await zip.file(pick).async('arraybuffer');
+      }
+      const blob = new Blob([content], { type: 'application/x-subrip' });
+      const subName = video.name.replace(/\.[^.]+$/, '') + '.srt';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = subName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      log(`  ✅ Saved as ${subName}`);
+    } catch (e) {
+      log(`  ❌ Error: ${e.message}`);
+    }
+  }
+
+  setStatus('Ready');
+  btn.disabled = false;
+  log('--- Done ---');
+});
+
+// ============ SUBTITLE DIALOG ============
+function showSubtitleDialog(video, ranked) {
+  return new Promise(resolve => {
+    const backdrop = document.createElement('div');
+    backdrop.className = 'dialog-backdrop';
+    const dlg = document.createElement('div');
+    dlg.className = 'dialog';
+    const items = ranked.map((r, i) => {
+      const name = r.s.name || r.s.release_name || r.s.filename || 'Unknown';
+      const isRec = i === 0;
+      const pill = isRec
+        ? '<span class="pill pill-recommended">⭐ recommended</span>'
+        : '<span class="pill pill-option">option</span>';
+      return `<li data-i="${i}" style="cursor:pointer">
+        <div style="flex:1">
+          <div class="name">${pill} ${escapeHtml(name)}</div>
+          <div class="meta">score ${r.score.toFixed(1)} · ${escapeHtml(r.s.language || state.lang)}${r.s.download_count ? ' · ⬇️ ' + r.s.download_count : ''}${r.s.hearing_impaired ? ' · 🔊 SDH' : ''}</div>
+        </div>
+      </li>`;
+    }).join('');
+    dlg.innerHTML = `
+      <div class="dialog-header">Select subtitle for: ${escapeHtml(video.name)}</div>
+      <div class="dialog-body"><ul class="list" style="margin:0">${items}</ul></div>
+      <div class="dialog-footer">
+        <button class="btn btn-secondary btn-sm" data-cancel>Skip</button>
+      </div>`;
+    backdrop.appendChild(dlg);
+    document.body.appendChild(backdrop);
+
+    dlg.querySelectorAll('li[data-i]').forEach(li => {
+      li.addEventListener('click', () => {
+        document.body.removeChild(backdrop);
+        resolve(ranked[parseInt(li.dataset.i, 10)]);
+      });
+    });
+    dlg.querySelector('[data-cancel]').addEventListener('click', () => {
+      document.body.removeChild(backdrop);
+      resolve(null);
+    });
+  });
+}
+
+// ============ INIT ============
+document.getElementById('saveSettings').addEventListener('click', saveSettings);
+document.getElementById('clearAll').addEventListener('click', () => {
+  state.videos = []; state.subtitles = [];
+  renderFileList(); updateFindButton();
+  document.getElementById('log').textContent = 'Ready.';
+});
+document.getElementById('subdlKey').addEventListener('input', updateFindButton);
+document.getElementById('tmdbKey').addEventListener('input', updateFindButton);
+document.getElementById('lang').addEventListener('change', () => {
+  state.lang = document.getElementById('lang').value;
+  saveSettings();
+});
+
+loadSettings();
+renderFileList();
+updateFindButton();
+
+// Register service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
