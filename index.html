@@ -30,10 +30,7 @@
     font-size: 15px; line-height: 1.5;
     min-height: 100vh;
   }
-  .app {
-    max-width: 900px; margin: 0 auto;
-    padding: 20px 16px 80px;
-  }
+  .app { max-width: 900px; margin: 0 auto; padding: 20px 16px 80px; }
   header {
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 24px;
@@ -48,6 +45,18 @@
     font-size: 11px; padding: 3px 8px; border-radius: 999px;
     background: var(--surface-2); color: var(--muted);
   }
+  .tabs {
+    display: flex; gap: 4px; margin-bottom: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 4px;
+  }
+  .tabs button {
+    flex: 1; padding: 8px 12px; border: none; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 13px;
+    font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tabs button.active { background: var(--surface-2); color: var(--text); }
   .card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
@@ -70,6 +79,15 @@
   .field input:focus, .field select:focus {
     outline: none; border-color: var(--accent);
   }
+  .field .hint {
+    font-size: 11px; color: var(--muted); margin-top: 4px;
+  }
+  .field .hint a { color: var(--accent); text-decoration: none; }
+  .field .hint a:hover { text-decoration: underline; }
+  .key-row {
+    display: flex; gap: 8px;
+  }
+  .key-row input { flex: 1; }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; }
   .btn {
@@ -77,7 +95,7 @@
     padding: 10px 16px; border-radius: 8px; border: none;
     background: var(--accent); color: white; font-size: 14px; font-weight: 600;
     cursor: pointer; transition: background 0.15s;
-    font-family: inherit;
+    font-family: inherit; text-decoration: none;
   }
   .btn:hover { background: var(--accent-hover); }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -86,8 +104,13 @@
     border: 1px solid var(--border);
   }
   .btn-secondary:hover { background: var(--border); }
-  .btn-danger { background: var(--danger); }
-  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .btn-link {
+    background: transparent; color: var(--accent);
+    border: none; padding: 4px 6px; font-size: 12px;
+    text-decoration: underline; cursor: pointer;
+  }
+  .btn-link:hover { color: var(--accent-hover); }
   .list { list-style: none; padding: 0; margin: 0; }
   .list li {
     display: flex; align-items: center; gap: 10px;
@@ -117,9 +140,7 @@
     padding: 16px; border-bottom: 1px solid var(--border);
     font-weight: 600; font-size: 15px;
   }
-  .dialog-body {
-    padding: 16px; overflow-y: auto; flex: 1;
-  }
+  .dialog-body { padding: 16px; overflow-y: auto; flex: 1; }
   .dialog-footer {
     padding: 16px; border-top: 1px solid var(--border);
     display: flex; justify-content: flex-end; gap: 8px;
@@ -139,6 +160,28 @@
   .hidden { display: none !important; }
   .center { text-align: center; }
   .muted { color: var(--muted); font-size: 13px; }
+  .help-section { margin-bottom: 20px; }
+  .help-section h3 {
+    font-size: 15px; margin: 0 0 8px; color: var(--text);
+  }
+  .help-section p, .help-section li {
+    font-size: 13px; color: var(--muted); margin: 4px 0;
+  }
+  .help-section ol, .help-section ul { padding-left: 20px; margin: 8px 0; }
+  .help-section a { color: var(--accent); text-decoration: none; }
+  .help-section a:hover { text-decoration: underline; }
+  .help-section code {
+    background: var(--surface-2); padding: 1px 5px; border-radius: 4px;
+    font-size: 12px; font-family: ui-monospace, monospace;
+  }
+  .help-step {
+    display: flex; gap: 10px; margin-bottom: 12px;
+  }
+  .help-step-num {
+    flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: white; font-size: 12px;
+    font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
   @media (max-width: 600px) {
     .row { flex-direction: column; }
     header h1 { font-size: 18px; }
@@ -152,63 +195,197 @@
     <span class="badge" id="statusBadge">Ready</span>
   </header>
 
-  <!-- Settings -->
-  <div class="card">
-    <h2>Settings</h2>
-    <div class="field">
-      <label for="subdlKey">SubDL API Key</label>
-      <input type="password" id="subdlKey" placeholder="subdl_..." autocomplete="off">
-    </div>
-    <div class="field">
-      <label for="tmdbKey">TMDB API Key</label>
-      <input type="password" id="tmdbKey" placeholder="..." autocomplete="off">
-    </div>
-    <div class="field">
-      <label for="lang">Language</label>
-      <select id="lang">
-        <option value="en">English</option>
-        <option value="fi">Finnish</option>
-        <option value="sv">Swedish</option>
-        <option value="no">Norwegian</option>
-        <option value="da">Danish</option>
-        <option value="et">Estonian</option>
-        <option value="lv">Latvian</option>
-        <option value="lt">Lithuanian</option>
-        <option value="de">German</option>
-        <option value="fr">French</option>
-        <option value="es">Spanish</option>
-        <option value="it">Italian</option>
-        <option value="pl">Polish</option>
-        <option value="cs">Czech</option>
-        <option value="nl">Dutch</option>
-        <option value="pt">Portuguese</option>
-        <option value="ru">Russian</option>
-      </select>
-    </div>
-    <button class="btn" id="saveSettings">Save Settings</button>
+  <!-- Tabs -->
+  <div class="tabs">
+    <button id="tabHome" class="active">Home</button>
+    <button id="tabSettings">Settings</button>
+    <button id="tabHelp">Help</button>
   </div>
 
-  <!-- File selection -->
-  <div class="card">
-    <h2>Select Files</h2>
-    <p class="muted" style="margin-top:0">
-      Select video files (or a folder). Subtitle files can be matched and downloaded.
-    </p>
-    <div class="row">
-      <button class="btn btn-secondary" id="pickVideos">Pick Videos</button>
-      <button class="btn btn-secondary" id="pickFolder">Pick Folder</button>
+  <!-- HOME TAB -->
+  <div id="homeTab">
+    <div class="card">
+      <h2>Select Files</h2>
+      <p class="muted" style="margin-top:0">
+        Select video files (or a folder). Subtitles will be searched automatically.
+      </p>
+      <div class="row">
+        <button class="btn btn-secondary" id="pickVideos">Pick Videos</button>
+        <button class="btn btn-secondary" id="pickFolder">Pick Folder</button>
+      </div>
+      <div id="fileList" class="list" style="margin-top:12px"></div>
     </div>
-    <div id="fileList" class="list" style="margin-top:12px"></div>
+
+    <div class="card">
+      <h2>Actions</h2>
+      <div class="row">
+        <button class="btn" id="findSubtitles" disabled>Find Subtitles</button>
+        <button class="btn btn-secondary" id="clearAll">Clear</button>
+      </div>
+      <div id="log" class="log" style="margin-top:12px">Ready.</div>
+    </div>
   </div>
 
-  <!-- Actions -->
-  <div class="card">
-    <h2>Actions</h2>
-    <div class="row">
-      <button class="btn" id="findSubtitles" disabled>Find Subtitles</button>
-      <button class="btn btn-secondary" id="clearAll">Clear</button>
+  <!-- SETTINGS TAB -->
+  <div id="settingsTab" class="hidden">
+    <div class="card">
+      <h2>API Keys</h2>
+      <p class="muted" style="margin-top:0">
+        Both keys are free and required. They are stored only on your device
+        (localStorage) — never sent anywhere except the official APIs.
+      </p>
+
+      <div class="field">
+        <label for="subdlKey">SubDL API Key</label>
+        <div class="key-row">
+          <input type="password" id="subdlKey" placeholder="subdl_..." autocomplete="off">
+          <button class="btn btn-secondary btn-sm" id="getSubdlKey" title="Open SubDL API page">Get Key</button>
+        </div>
+        <div class="hint">
+          Free at <a href="https://subdl.com/api" target="_blank" rel="noopener">subdl.com/api</a> —
+          create an account → API → generate key.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="tmdbKey">TMDB API Key</label>
+        <div class="key-row">
+          <input type="password" id="tmdbKey" placeholder="..." autocomplete="off">
+          <button class="btn btn-secondary btn-sm" id="getTmdbKey" title="Open TMDB API page">Get Key</button>
+        </div>
+        <div class="hint">
+          Free at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> —
+          create an account → API → generate key (use the API Key (v3 auth), not the read access token).
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="lang">Default Language</label>
+        <select id="lang">
+          <option value="en">English</option>
+          <option value="fi">Finnish</option>
+          <option value="sv">Swedish</option>
+          <option value="no">Norwegian</option>
+          <option value="da">Danish</option>
+          <option value="et">Estonian</option>
+          <option value="lv">Latvian</option>
+          <option value="lt">Lithuanian</option>
+          <option value="de">German</option>
+          <option value="fr">French</option>
+          <option value="es">Spanish</option>
+          <option value="it">Italian</option>
+          <option value="pl">Polish</option>
+          <option value="cs">Czech</option>
+          <option value="nl">Dutch</option>
+          <option value="pt">Portuguese</option>
+          <option value="ru">Russian</option>
+        </select>
+      </div>
+
+      <button class="btn" id="saveSettings">Save Settings</button>
     </div>
-    <div id="log" class="log" style="margin-top:12px">Ready.</div>
+  </div>
+
+  <!-- HELP TAB -->
+  <div id="helpTab" class="hidden">
+    <div class="card">
+      <h2>Quick Start</h2>
+      <div class="help-step">
+        <div class="help-step-num">1</div>
+        <div>
+          <strong>Get your API keys</strong>
+          <p>Go to <a href="https://subdl.com/api" target="_blank" rel="noopener">subdl.com/api</a> and
+          <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a>.
+          Both are free. Copy the keys.</p>
+        </div>
+      </div>
+      <div class="help-step">
+        <div class="help-step-num">2</div>
+        <div>
+          <strong>Paste them in Settings</strong>
+          <p>Open the <em>Settings</em> tab, paste both keys, choose your language, and click
+          <em>Save Settings</em>. Keys are stored on your device only.</p>
+        </div>
+      </div>
+      <div class="help-step">
+        <div class="help-step-num">3</div>
+        <div>
+          <strong>Pick your videos</strong>
+          <p>Go back to <em>Home</em>, click <em>Pick Videos</em> (or <em>Pick Folder</em>) and
+          select your movie files. Subtitle files are optional — they are used as reference.</p>
+        </div>
+      </div>
+      <div class="help-step">
+        <div class="help-step-num">4</div>
+        <div>
+          <strong>Find subtitles</strong>
+          <p>Click <em>Find Subtitles</em>. The app identifies each movie via TMDB, fetches
+          subtitles from SubDL, and lets you pick one. The subtitle file is saved with the
+          same base name as the video.</p>
+        </div>
+      </div>
+      <div class="help-step">
+        <div class="help-step-num">5</div>
+        <div>
+          <strong>Put the subtitle next to the video</strong>
+          <p>Downloaded files go to your browser's Downloads folder. Move the
+          <code>.srt</code> file next to the video (same folder, same name) and your
+          media player will load it automatically.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>FAQ</h2>
+      <div class="help-section">
+        <h3>Why are both API keys required?</h3>
+        <p>TMDB is used to identify the movie (name + year → IMDb ID). SubDL is used to fetch
+        subtitles using that IMDb ID. Without TMDB, subtitle search by title alone is much less
+        accurate. Without SubDL, subtitles cannot be downloaded at all.</p>
+      </div>
+      <div class="help-section">
+        <h3>Are my API keys safe?</h3>
+        <p>Yes. They are stored in your browser's <code>localStorage</code> on your device.
+        They are only sent to the official TMDB and SubDL APIs over HTTPS.</p>
+      </div>
+      <div class="help-section">
+        <h3>Can the subtitle be saved directly next to the video?</h3>
+        <p>No — browsers cannot write to arbitrary folders for security reasons. The
+        <code>.srt</code> is downloaded to your Downloads folder; move it next to the video
+        manually. (Chrome on desktop supports File System Access API for direct save, but
+        Android does not.)</p>
+      </div>
+      <div class="help-section">
+        <h3>The movie is not found on TMDB — what now?</h3>
+        <p>Make sure the filename contains the movie title and year, e.g.
+        <code>Inception.2010.1080p.mkv</code>. If it still fails, try renaming the file to a
+        simpler name and re-scan. The app strips common tags automatically
+        (1080p, BluRay, x264, GROUP, etc.).</p>
+      </div>
+      <div class="help-section">
+        <h3>TV series support?</h3>
+        <p>Currently the app is optimized for movies. TV series support is planned.
+        For now, use the episode filename format <code>Show.Name.S01E01.mkv</code> —
+        the app will try to match the show name and episode.</p>
+      </div>
+      <div class="help-section">
+        <h3>Subtitle language is wrong</h3>
+        <p>Change <em>Default Language</em> in Settings. The app passes the language
+        code to SubDL, which filters results accordingly.</p>
+      </div>
+      <div class="help-section">
+        <h3>How do I remove the app?</h3>
+        <p>Chrome → Settings → Apps → SubtitleMatcher → Uninstall. This removes the PWA
+        and its cache. Your API keys are cleared with it.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Keyboard Shortcuts</h2>
+      <div class="help-section">
+        <p>No special shortcuts. Everything is done with the buttons above.</p>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -220,7 +397,7 @@ const state = {
   subdlKey: '',
   tmdbKey: '',
   lang: 'en',
-  files: [], // {file, name, type}
+  files: [],
   videos: [],
   subtitles: [],
 };
@@ -246,7 +423,26 @@ function saveSettings() {
   }));
   toast('Settings saved');
   log('Settings saved');
+  updateFindButton();
 }
+
+// ============ TABS ============
+function showTab(name) {
+  ['Home', 'Settings', 'Help'].forEach(t => {
+    const tab = document.getElementById('tab' + t);
+    const content = document.getElementById(t.toLowerCase() + 'Tab');
+    if (t === name) {
+      tab.classList.add('active');
+      content.classList.remove('hidden');
+    } else {
+      tab.classList.remove('active');
+      content.classList.add('hidden');
+    }
+  });
+}
+document.getElementById('tabHome').addEventListener('click', () => showTab('Home'));
+document.getElementById('tabSettings').addEventListener('click', () => showTab('Settings'));
+document.getElementById('tabHelp').addEventListener('click', () => showTab('Help'));
 
 // ============ UTILS ============
 function log(msg) {
@@ -266,6 +462,14 @@ function escapeHtml(s) {
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
 }
+
+// ============ API KEY HELPERS ============
+document.getElementById('getSubdlKey').addEventListener('click', () => {
+  window.open('https://subdl.com/api', '_blank', 'noopener');
+});
+document.getElementById('getTmdbKey').addEventListener('click', () => {
+  window.open('https://www.themoviedb.org/settings/api', '_blank', 'noopener');
+});
 
 // ============ FILE PICKING ============
 document.getElementById('pickVideos').addEventListener('click', () => {
@@ -320,20 +524,15 @@ function updateFindButton() {
 // ============ PARSING ============
 function parseMovieName(name) {
   const stem = name.replace(/\.[^.]+$/, '');
-  // Normalize colons
   let s = stem.replace(/[꞉∶：]/g, ':');
-  // Remove [group] and {tags}
   s = s.replace(/\[[^\]]*\]/g, ' ').replace(/\{[^}]*\}/g, ' ');
-  // Try to find year
   let year = null;
   const m = s.match(/\((\d{4})\)/) || s.match(/[\s._-](\d{4})(?:[\s._-]|$)/);
   if (m) year = parseInt(m[1], 10);
-  // Remove everything from year onwards
   if (year) {
     const idx = s.indexOf(String(year));
     s = s.substring(0, idx);
   }
-  // Remove quality tokens
   const tokens = [
     /(480p|720p|1080p|2160p|4K|UHD)/gi,
     /(WEBRip|WEB-DL|BluRay|HDRip|BRRip|BDRip|DVDRip)/gi,
@@ -349,7 +548,6 @@ function parseMovieName(name) {
   tokens.forEach(t => s = s.replace(t, ' '));
   s = s.replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!s) return null;
-  // Title case
   const small = new Set(['the','and','of','for','with','on','at','by','in','a','an','to','from','up','down','off','over','under','after','before','between','through','during','without','against','among','upon','toward']);
   s = s.split(' ').map((w, i) => {
     if (i === 0 || !small.has(w.toLowerCase())) return w.charAt(0).toUpperCase() + w.slice(1);
@@ -372,7 +570,6 @@ async function tmdbSearchMovie(title, year) {
   const data = await r.json();
   return data.results || [];
 }
-
 function pickBestMovie(results, title, year) {
   if (!results.length) return null;
   let best = null, bestScore = -1;
@@ -401,7 +598,6 @@ function similarity(a, b) {
   const common = words.filter(w => bw.includes(w)).length;
   return common / Math.max(words.length, 1);
 }
-
 async function tmdbGetImdbId(tmdbId, isTv = false) {
   const type = isTv ? 'tv' : 'movie';
   const r = await fetch(`https://api.themoviedb.org/3/${type}/${tmdbId}/external_ids?api_key=${state.tmdbKey}`);
@@ -482,7 +678,11 @@ function scoreSubtitle(sub, videoName, lang) {
 // ============ MAIN FLOW ============
 document.getElementById('findSubtitles').addEventListener('click', async () => {
   if (!state.videos.length) return toast('No videos');
-  if (!state.subdlKey || !state.tmdbKey) return toast('Set API keys first');
+  if (!state.subdlKey || !state.tmdbKey) {
+    toast('Set API keys first');
+    showTab('Settings');
+    return;
+  }
 
   const btn = document.getElementById('findSubtitles');
   btn.disabled = true;
@@ -523,14 +723,12 @@ document.getElementById('findSubtitles').addEventListener('click', async () => {
       const chosen = await showSubtitleDialog(video, ranked);
       if (!chosen) { log(`  ⏭️ Skipped`); continue; }
 
-      // Download
       const url = subdlGetDownloadUrl(chosen.s);
       if (!url) { log(`  ✗ No download URL`); continue; }
       log(`  ⬇️ Downloading...`);
       const dlRes = await fetch(url + (url.includes('?') ? '&' : '?') + 'api_key=' + encodeURIComponent(state.subdlKey));
       if (!dlRes.ok) { log(`  ✗ Download HTTP ${dlRes.status}`); continue; }
       let content = await dlRes.arrayBuffer();
-      // Check ZIP
       if (new Uint8Array(content)[0] === 0x50 && new Uint8Array(content)[1] === 0x4B) {
         const { default: JSZip } = await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm');
         const zip = await JSZip.loadAsync(content);
@@ -618,7 +816,6 @@ loadSettings();
 renderFileList();
 updateFindButton();
 
-// Register service worker
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
