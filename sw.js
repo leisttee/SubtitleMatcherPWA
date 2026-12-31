@@ -1,4 +1,4 @@
-const CACHE = 'submatcher-v1';
+const CACHE = 'submatcher-v2';
 const ASSETS = [
   './',
   './index.html',

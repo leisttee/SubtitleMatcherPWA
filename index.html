@@ -232,7 +232,7 @@
       <h2>API Keys</h2>
       <p class="muted" style="margin-top:0">
         Both keys are free and required. They are stored only on your device
-        (localStorage) — never sent anywhere except the official APIs.
+        (localStorage) â€” never sent anywhere except the official APIs.
       </p>
 
       <div class="field">
@@ -242,8 +242,8 @@
           <button class="btn btn-secondary btn-sm" id="getSubdlKey" title="Open SubDL API page">Get Key</button>
         </div>
         <div class="hint">
-          Free at <a href="https://subdl.com/api" target="_blank" rel="noopener">subdl.com/api</a> —
-          create an account → API → generate key.
+          Free at <a href="https://subdl.com/developers" target="_blank" rel="noopener">subdl.com/developers</a> â€”
+          create an account â†’ API â†’ generate key.
         </div>
       </div>
 
@@ -254,8 +254,8 @@
           <button class="btn btn-secondary btn-sm" id="getTmdbKey" title="Open TMDB API page">Get Key</button>
         </div>
         <div class="hint">
-          Free at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> —
-          create an account → API → generate key (use the API Key (v3 auth), not the read access token).
+          Free at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a> â€”
+          create an account â†’ API â†’ generate key (use the API Key (v3 auth), not the read access token).
         </div>
       </div>
 
@@ -294,7 +294,7 @@
         <div class="help-step-num">1</div>
         <div>
           <strong>Get your API keys</strong>
-          <p>Go to <a href="https://subdl.com/api" target="_blank" rel="noopener">subdl.com/api</a> and
+          <p>Go to <a href="https://subdl.com/developers" target="_blank" rel="noopener">subdl.com/developers</a> and
           <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a>.
           Both are free. Copy the keys.</p>
         </div>
@@ -312,7 +312,7 @@
         <div>
           <strong>Pick your videos</strong>
           <p>Go back to <em>Home</em>, click <em>Pick Videos</em> (or <em>Pick Folder</em>) and
-          select your movie files. Subtitle files are optional — they are used as reference.</p>
+          select your movie files. Subtitle files are optional â€” they are used as reference.</p>
         </div>
       </div>
       <div class="help-step">
@@ -339,7 +339,7 @@
       <h2>FAQ</h2>
       <div class="help-section">
         <h3>Why are both API keys required?</h3>
-        <p>TMDB is used to identify the movie (name + year → IMDb ID). SubDL is used to fetch
+        <p>TMDB is used to identify the movie (name + year â†’ IMDb ID). SubDL is used to fetch
         subtitles using that IMDb ID. Without TMDB, subtitle search by title alone is much less
         accurate. Without SubDL, subtitles cannot be downloaded at all.</p>
       </div>
@@ -350,13 +350,13 @@
       </div>
       <div class="help-section">
         <h3>Can the subtitle be saved directly next to the video?</h3>
-        <p>No — browsers cannot write to arbitrary folders for security reasons. The
+        <p>No â€” browsers cannot write to arbitrary folders for security reasons. The
         <code>.srt</code> is downloaded to your Downloads folder; move it next to the video
         manually. (Chrome on desktop supports File System Access API for direct save, but
         Android does not.)</p>
       </div>
       <div class="help-section">
-        <h3>The movie is not found on TMDB — what now?</h3>
+        <h3>The movie is not found on TMDB â€” what now?</h3>
         <p>Make sure the filename contains the movie title and year, e.g.
         <code>Inception.2010.1080p.mkv</code>. If it still fails, try renaming the file to a
         simpler name and re-scan. The app strips common tags automatically
@@ -364,8 +364,8 @@
       </div>
       <div class="help-section">
         <h3>TV series support?</h3>
-        <p>Currently the app is optimized for movies. TV series support is planned.
-        For now, use the episode filename format <code>Show.Name.S01E01.mkv</code> —
+        <p>TV episodes in S01E01 or 1x01 format are supported. Unverified subtitle candidates require manual review.
+        For now, use the episode filename format <code>Show.Name.S01E01.mkv</code> â€”
         the app will try to match the show name and episode.</p>
       </div>
       <div class="help-section">
@@ -375,7 +375,7 @@
       </div>
       <div class="help-section">
         <h3>How do I remove the app?</h3>
-        <p>Chrome → Settings → Apps → SubtitleMatcher → Uninstall. This removes the PWA
+        <p>Chrome â†’ Settings â†’ Apps â†’ SubtitleMatcher â†’ Uninstall. This removes the PWA
         and its cache. Your API keys are cleared with it.</p>
       </div>
     </div>
@@ -465,7 +465,7 @@ function escapeHtml(s) {
 
 // ============ API KEY HELPERS ============
 document.getElementById('getSubdlKey').addEventListener('click', () => {
-  window.open('https://subdl.com/api', '_blank', 'noopener');
+  window.open('https://subdl.com/developers', '_blank', 'noopener');
 });
 document.getElementById('getTmdbKey').addEventListener('click', () => {
   window.open('https://www.themoviedb.org/settings/api', '_blank', 'noopener');
@@ -504,10 +504,10 @@ function renderFileList() {
   const el = document.getElementById('fileList');
   const items = [];
   state.videos.forEach(v => {
-    items.push(`<li><span class="name">🎬 ${escapeHtml(v.name)}</span><span class="meta">${fmtSize(v.size)}</span></li>`);
+    items.push(`<li><span class="name">ðŸŽ¬ ${escapeHtml(v.name)}</span><span class="meta">${fmtSize(v.size)}</span></li>`);
   });
   state.subtitles.forEach(s => {
-    items.push(`<li><span class="name">📁 ${escapeHtml(s.name)}</span><span class="meta">${fmtSize(s.size)}</span></li>`);
+    items.push(`<li><span class="name">ðŸ“ ${escapeHtml(s.name)}</span><span class="meta">${fmtSize(s.size)}</span></li>`);
   });
   el.innerHTML = items.length ? items.join('') : '<div class="muted center" style="padding:12px">No files selected</div>';
 }
@@ -522,9 +522,34 @@ function updateFindButton() {
 }
 
 // ============ PARSING ============
+function parseEpisodeName(name) {
+  const stem = name.replace(/\.[^.]+$/, '');
+  const patterns = [
+    /^(.*?)\s*[._ -]+S(\d{1,2})E(\d{1,3})(?![\dE])/i,
+    /^(.*?)\s*[._ -]+(\d{1,2})x(\d{1,3})(?!\d)/i,
+    /^(.*?)\s*[._ -]+Season[._ -]*(\d{1,2})[._ -]+Episode[._ -]*(\d{1,3})(?!\d)/i
+  ];
+  for (const pattern of patterns) {
+    const m = stem.match(pattern);
+    if (!m) continue;
+    const season = Number(m[2]), episode = Number(m[3]);
+    const title = m[1].replace(/\[[^\]]*\]/g, ' ').replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (title.length >= 2 && season <= 50 && episode >= 1 && episode <= 100)
+      return { type: 'tv', title, season, episode };
+  }
+  return null;
+}
+function parseVideoName(name) {
+  const tv = parseEpisodeName(name);
+  if (tv) return tv;
+  // Do not accidentally treat unsupported multi-episode files as movies.
+  if (/S\d{1,2}E\d{1,3}E\d{1,3}/i.test(name)) return null;
+  const movie = parseMovieName(name);
+  return movie ? { type: 'movie', ...movie } : null;
+}
 function parseMovieName(name) {
   const stem = name.replace(/\.[^.]+$/, '');
-  let s = stem.replace(/[꞉∶：]/g, ':');
+  let s = stem.replace(/[êž‰âˆ¶ï¼š]/g, ':');
   s = s.replace(/\[[^\]]*\]/g, ' ').replace(/\{[^}]*\}/g, ' ');
   let year = null;
   const m = s.match(/\((\d{4})\)/) || s.match(/[\s._-](\d{4})(?:[\s._-]|$)/);
@@ -606,6 +631,19 @@ async function tmdbGetImdbId(tmdbId, isTv = false) {
   return data.imdb_id || null;
 }
 
+async function tmdbSearchTv(title) {
+  const params = new URLSearchParams({api_key: state.tmdbKey, query: title, language: 'en-US', include_adult: 'false'});
+  const r = await fetch('https://api.themoviedb.org/3/search/tv?' + params);
+  if (!r.ok) throw new Error('TMDB TV HTTP ' + r.status);
+  return (await r.json()).results || [];
+}
+function pickBestTv(results, title) {
+  const normalized = v => v.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const exact = results.find(r => normalized(r.name || '') === normalized(title) || normalized(r.original_name || '') === normalized(title));
+  if (exact) return exact;
+  // Avoid silently choosing an unrelated series.
+  return null;
+}
 // ============ SUBDL ============
 async function subdlSearchByImdb(imdbId, lang) {
   const params = new URLSearchParams({
@@ -633,6 +671,33 @@ async function subdlSearchByTitle(title, year, lang) {
   const data = await r.json();
   if (data.status === false) throw new Error(data.error || 'SubDL error');
   return data.subtitles || [];
+}
+async function subdlSearchEpisode(imdbId, season, episode, lang) {
+  const params = new URLSearchParams({
+    api_key: state.subdlKey, imdb_id: imdbId, season_number: String(season),
+    episode_number: String(episode), languages: lang.toUpperCase(), unpack: '1'
+  });
+  const r = await fetch('https://api.subdl.com/api/v1/subtitles?' + params);
+  if (!r.ok) throw new Error('SubDL TV HTTP ' + r.status);
+  const data = await r.json();
+  if (data.status === false) throw new Error(data.error || 'SubDL error');
+  return data.subtitles || [];
+}
+function filterEpisodeCandidates(subs, parsed) {
+  return subs.filter(sub => {
+    const name = sub.name || sub.release_name || sub.filename || '';
+    const match = name.match(/S(\d{1,2})E(\d{1,3})(?![\dE])/i) || name.match(/(\d{1,2})x(\d{1,3})(?!\d)/i);
+    if (match && (+match[1] !== parsed.season || +match[2] !== parsed.episode)) return false;
+    if (sub.season != null && +sub.season !== parsed.season) return false;
+    if (sub.episode != null && +sub.episode !== parsed.episode) return false;
+    // Unverifiable candidates are not marked as recommended.
+    return true;
+  });
+}
+function episodeVerified(sub, parsed) {
+  const name = sub.name || sub.release_name || sub.filename || '';
+  const match = name.match(/S(\d{1,2})E(\d{1,3})(?![\dE])/i) || name.match(/(\d{1,2})x(\d{1,3})(?!\d)/i);
+  return !!(match && +match[1] === parsed.season && +match[2] === parsed.episode);
 }
 function subdlGetDownloadUrl(sub) {
   if (sub.unpack_files && sub.unpack_files.length) {
@@ -691,43 +756,50 @@ document.getElementById('findSubtitles').addEventListener('click', async () => {
 
   for (const video of state.videos) {
     try {
-      const parsed = parseMovieName(video.name);
-      if (!parsed) { log(`⚠️ Could not parse: ${video.name}`); continue; }
-      log(`🎬 ${parsed.title}${parsed.year ? ' (' + parsed.year + ')' : ''}`);
-
-      let tmdbResults = await tmdbSearchMovie(parsed.title, parsed.year);
-      let best = pickBestMovie(tmdbResults, parsed.title, parsed.year);
-      if (!best) {
-        log(`  ↻ Retry without year...`);
-        tmdbResults = await tmdbSearchMovie(parsed.title, null);
-        best = pickBestMovie(tmdbResults, parsed.title, null);
-      }
-      if (!best) { log(`  ✗ Not found on TMDB`); continue; }
-      log(`  ✓ TMDB: ${best.title} (${(best.release_date || '').slice(0,4)})`);
-
-      const imdbId = await tmdbGetImdbId(best.id, false);
-      log(`  IMDb: ${imdbId || 'none'}`);
+      const parsed = parseVideoName(video.name);
+      if (!parsed) { log(`âš ï¸ Could not parse: ${video.name}`); continue; }
+      log(`ðŸŽ¬ ${parsed.title}${parsed.year ? ' (' + parsed.year + ')' : ''}`);
 
       let subs = null;
-      if (imdbId) {
-        try { subs = await subdlSearchByImdb(imdbId, state.lang); } catch (e) { log(`  ⚠️ ${e.message}`); }
+      if (parsed.type === 'tv') {
+        log(` ðŸ“º ${parsed.title} S${String(parsed.season).padStart(2,'0')}E${String(parsed.episode).padStart(2,'0')}`);
+        const tvResults = await tmdbSearchTv(parsed.title);
+        const show = pickBestTv(tvResults, parsed.title);
+        if (!show) { log(' âœ— TV series not confidently identified on TMDB'); continue; }
+        const imdbId = await tmdbGetImdbId(show.id, true);
+        if (!imdbId) { log(' âœ— TV series IMDb ID missing'); continue; }
+        subs = await subdlSearchEpisode(imdbId, parsed.season, parsed.episode, state.lang);
+        subs = filterEpisodeCandidates(subs, parsed);
+      } else {
+        let tmdbResults = await tmdbSearchMovie(parsed.title, parsed.year);
+        let best = pickBestMovie(tmdbResults, parsed.title, parsed.year);
+        if (!best) {
+          log(' â†» Retry without year...');
+          tmdbResults = await tmdbSearchMovie(parsed.title, null);
+          best = pickBestMovie(tmdbResults, parsed.title, null);
+        }
+        if (!best) { log(' âœ— Not found on TMDB'); continue; }
+        log(` âœ“ TMDB: ${best.title} (${(best.release_date || '').slice(0,4)})`);
+        const imdbId = await tmdbGetImdbId(best.id, false);
+        if (imdbId) {
+          try { subs = await subdlSearchByImdb(imdbId, state.lang); } catch (e) { log(` âš ï¸ ${e.message}`); }
+        }
+        if (!subs || !subs.length) {
+          try { subs = await subdlSearchByTitle(best.title, parsed.year, state.lang); } catch (e) { log(` âš ï¸ ${e.message}`); }
+        }
       }
-      if (!subs || !subs.length) {
-        log(`  ↻ Fallback to title search...`);
-        try { subs = await subdlSearchByTitle(best.title, parsed.year, state.lang); } catch (e) { log(`  ⚠️ ${e.message}`); }
-      }
-      if (!subs || !subs.length) { log(`  ✗ No subtitles found`); continue; }
-
-      const ranked = subs.map(s => ({ s, score: scoreSubtitle(s, video.name, state.lang) }))
-                         .sort((a, b) => b.score - a.score);
+      if (!subs || !subs.length) { log(' âœ— No subtitles found'); continue; }
+      const ranked = subs.map(s => ({ s, score: scoreSubtitle(s, video.name, state.lang),
+        verified: parsed.type === 'tv' ? episodeVerified(s, parsed) : true }))
+        .sort((a,b) => Number(b.verified) - Number(a.verified) || b.score - a.score);
       const chosen = await showSubtitleDialog(video, ranked);
-      if (!chosen) { log(`  ⏭️ Skipped`); continue; }
+      if (!chosen) { log(`  â­ï¸ Skipped`); continue; }
 
       const url = subdlGetDownloadUrl(chosen.s);
-      if (!url) { log(`  ✗ No download URL`); continue; }
-      log(`  ⬇️ Downloading...`);
+      if (!url) { log(`  âœ— No download URL`); continue; }
+      log(`  â¬‡ï¸ Downloading...`);
       const dlRes = await fetch(url + (url.includes('?') ? '&' : '?') + 'api_key=' + encodeURIComponent(state.subdlKey));
-      if (!dlRes.ok) { log(`  ✗ Download HTTP ${dlRes.status}`); continue; }
+      if (!dlRes.ok) { log(`  âœ— Download HTTP ${dlRes.status}`); continue; }
       let content = await dlRes.arrayBuffer();
       if (new Uint8Array(content)[0] === 0x50 && new Uint8Array(content)[1] === 0x4B) {
         const { default: JSZip } = await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm');
@@ -745,9 +817,9 @@ document.getElementById('findSubtitles').addEventListener('click', async () => {
       document.body.appendChild(a);
       a.click();
       a.remove();
-      log(`  ✅ Saved as ${subName}`);
+      log(`  âœ… Saved as ${subName}`);
     } catch (e) {
-      log(`  ❌ Error: ${e.message}`);
+      log(`  âŒ Error: ${e.message}`);
     }
   }
 
@@ -765,14 +837,14 @@ function showSubtitleDialog(video, ranked) {
     dlg.className = 'dialog';
     const items = ranked.map((r, i) => {
       const name = r.s.name || r.s.release_name || r.s.filename || 'Unknown';
-      const isRec = i === 0;
+      const isRec = i === 0 && r.verified !== false;
       const pill = isRec
-        ? '<span class="pill pill-recommended">⭐ recommended</span>'
-        : '<span class="pill pill-option">option</span>';
+        ? '<span class="pill pill-recommended">â­ recommended</span>'
+        : '<span class="pill pill-option">unverified / option</span>';
       return `<li data-i="${i}" style="cursor:pointer">
         <div style="flex:1">
           <div class="name">${pill} ${escapeHtml(name)}</div>
-          <div class="meta">score ${r.score.toFixed(1)} · ${escapeHtml(r.s.language || state.lang)}${r.s.download_count ? ' · ⬇️ ' + r.s.download_count : ''}${r.s.hearing_impaired ? ' · 🔊 SDH' : ''}</div>
+          <div class="meta">score ${r.score.toFixed(1)} Â· ${escapeHtml(r.s.language || state.lang)}${r.s.download_count ? ' Â· â¬‡ï¸ ' + r.s.download_count : ''}${r.s.hearing_impaired ? ' Â· ðŸ”Š SDH' : ''}</div>
         </div>
       </li>`;
     }).join('');
